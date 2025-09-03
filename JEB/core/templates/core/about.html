@@ -1,0 +1,100 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="about">
+    <div class="about-container">
+        <div class="about-mission">
+                <h2>Our history</h2>
+                <p>
+                the history is :
+                </p>
+                <h2>Our mission</h2>
+                <p>
+                    The goal of this web platform is to showcase projects emerging from a startup incubator.
+                </p>
+        </div>
+        <h2>Our team</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <img src="https://via.placeholder.com/150" alt="Membre 1">
+                <h3>Prénom Nom</h3>
+                <p>Poste</p>
+                <p>contact :</p>
+            </div>
+            <div class="team-member">
+                <img src="https://via.placeholder.com/150" alt="Membre 2">
+                <h3>Prénom Nom</h3>
+                <p>Poste</p>
+                <p>contact : </p>
+            </div>
+        </div>
+        <div class="about-image">
+            <img src="{% static 'core/images/start-up.webp' %}" alt="Startup Image">
+        </div>
+    </div>
+</section>
+
+<style>
+    .about {
+        max-width: 1200px;
+        margin: auto;
+        padding: 2rem;
+    }
+
+    .about-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .about-text {
+        background-color: #c58b87;
+        color: #000;
+        padding: 2rem;
+        border-radius: 8px;
+        flex: 1 1 300px;
+        max-width: 400px;
+    }
+
+    .about-text h1 {
+        font-size: 1.5rem;
+        font-weight: bold;
+        line-height: 1.6;
+    }
+
+    .about-image {
+        background-color: #c58b87;
+        border-radius: 8px;
+        flex: 1 1 400px;
+        max-width: 600px;
+        display: flex;
+        justify-content: right;
+        align-items: right;
+    }
+
+    .about-image img {
+        max-width: 100%;
+        border-radius: 8px;
+    }
+
+    .about-scroll {
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+    .about-scroll a {
+        font-weight: bold;
+        text-decoration: none;
+        color: #000;
+        font-size: 0.9rem;
+    }
+
+    .about-scroll a:hover {
+        text-decoration: underline;
+    }
+
+</style>
+{% endblock main %}
