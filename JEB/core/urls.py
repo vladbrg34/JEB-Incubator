@@ -14,4 +14,5 @@ router.register(r'users', views.UserViewSet)
 urlpatterns = [
     path('api/', include(router.urls)),
     path("", views.home, name="home"),
+    path("about/", views.about, name="about"),
 ]

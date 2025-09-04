@@ -11,6 +11,9 @@ from .serializers import (
 def home(request):
     return render(request, 'core/homepage.html')
 
+def about(request):
+    return render(request, 'core/about.html')
+
 class EventViewSet(viewsets.ModelViewSet):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
