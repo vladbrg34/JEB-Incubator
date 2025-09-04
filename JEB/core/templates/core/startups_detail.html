@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="startup-detail">
+    {% if startup %}
+        <div class="card">
+            <h2>{{ startup.name }}</h2>
+            <p><strong>Legal status :</strong> {{ startup.legal_status|default:"-" }}</p>
+            <p><strong>Address :</strong> {{ startup.address|default:"-" }}</p>
+            <p><strong>E-mail :</strong> {{ startup.email|default:"-" }}</p>
+            <p><strong>Phone :</strong> {{ startup.phone|default:"-" }}</p>
+            <p><strong>Created :</strong> {{ startup.created_at|default:"-" }}</p>
+            <p><strong>Website :</strong> {{ startup.website_url|default:"-" }}</p>
+            <p><strong>Social media :</strong> {{ startup.social_media_url|default:"-" }}</p>
+            <p><strong>project status :</strong> {{ startup.project_status|default:"-" }}</p>
+            <p><strong>needs :</strong> {{ startup.needs|default:"-" }}</p>
+            <p><strong>Sector :</strong> {{ startup.sector|default:"-" }}</p>
+            <p><strong>Maturity :</strong> {{ startup.maturity|default:"-" }}</p>
+            <p>{{ startup.description|default:"No description yet." }}</p>
+            <div class="back">
+                <a href="{% url 'startup_list' %}">&larr; Back to startups</a>
+            </div>
+        </div>
+    {% else %}
+        <p>startup lost</p>
+        <div class="back">
+            <a href="{% url 'startup_list' %}">&larr; Back to startups</a>
+        </div>
+    {% endif %}
+</section>
+
+<style>
+body {
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+.startup-detail {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.startup-detail .card {
+    background-color: #f6f6f6;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+.startup-detail h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.startup-detail p {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #555;
+}
+
+.startup-detail .back {
+    margin-top: 20px;
+}
+
+.startup-detail .back a {
+    text-decoration: none;
+    color: #f06a6a;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

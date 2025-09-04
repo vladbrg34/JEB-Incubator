@@ -2,16 +2,104 @@
 {% load static %}
 
 {% block main %}
+<section class="startups">
+    <h2>🚀 Startups :</h2>
 
-<h1>Liste des Startups</h1>
-<ul>
-    {% for startup in startups %}
-        <li>
-            <h2>{{ startup.name }}</h2>
-            <p><strong>Site Web:</strong> <a href="{{ startup.website_url }}" target="_blank">{{ startup.website_url }}</a></p>
-        </li>
-    {% empty %}
-        <li>Aucune startup trouvée.</li>
-    {% endfor %}
-</ul>
+    <div class="startups-container">
+        {% for startup in startups %}
+        <div class="card" onclick="window.location.href='/startups/{{ startup.id }}';">
+            <div class="card-header">
+                <h3>{{ startup.name }}</h3>
+            </div>
+            <div class="card-body">
+                <p>{{ startup.description|default:"No description yet"|truncatewords:20 }}</p>
+            </div>
+            <div class="card-footer">
+                <span class="see-more">See more →</span>
+            </div>
+        </div>
+        {% empty %}
+            <p style="text-align:center;">⚠️ No startups avaliable.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #fafafa;
+        margin: 0;
+        padding: 0;
+    }
+
+    section.startups {
+        max-width: 1000px;
+        margin: auto;
+        padding: 40px 20px;
+    }
+
+    section.startups h2 {
+        text-align: center;
+        font-size: 2.2rem;
+        margin-bottom: 40px;
+        color: #333;
+    }
+
+    .startups-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 30px;
+    }
+
+    .card {
+        background: linear-gradient(135deg, #F8CACF 0%, #EED5FB 100%);
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: all 0.3s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        padding: 25px;
+        color: #222;
+    }
+
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        text-align: center;
+        color: #222;
+    }
+
+    .card-body {
+        margin: 20px 0;
+        font-size: 0.95rem;
+        text-align: center;
+        color: #444;
+    }
+
+    .card-footer {
+        text-align: center;
+        font-size: 0.95rem;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .see-more {
+        display: inline-block;
+        padding: 6px 12px;
+        background: rgba(255,255,255,0.6);
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+    .see-more:hover {
+        background: rgba(255,255,255,0.9);
+    }
+
+</style>
 {% endblock main %}

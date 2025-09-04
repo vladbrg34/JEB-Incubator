@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="news-detail">
+    {% if news %}
+        <div class="card">
+            <h2>{{ news.title }}</h2>
+            <p><strong>Date :</strong> {{ news.news_date|default:"-" }}</p>
+            <p><strong>Category :</strong> {{ news.category|default:"-" }}</p>
+            <p><strong>Loc :</strong> {{ news.location|default:"-" }}</p>
+            <p>{{ news.description|default:"No description yet." }}</p>
+            <img src="{{ news.image }}" alt="News Image" style="max-width:100%; height:auto; border-radius:8px; margin-top:15px;">
+            <div class="back">
+                <a href="{% url 'news_list' %}">&larr; Back to news</a>
+            </div>
+        </div>
+    {% else %}
+        <p>News lost</p>
+        <div class="back">
+            <a href="{% url 'news_list' %}">&larr; Back to news</a>
+        </div>
+    {% endif %}
+</section>
+
+<style>
+body {
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+.news-detail {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.news-detail .card {
+    background-color: #f6f6f6;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+.news-detail h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.news-detail p {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #555;
+}
+
+.news-detail .back {
+    margin-top: 20px;
+}
+
+.news-detail .back a {
+    text-decoration: none;
+    color: #f06a6a;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
