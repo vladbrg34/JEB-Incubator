@@ -1,7 +1,17 @@
-from django.urls import path
-
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
 from . import views
 
+router = DefaultRouter()
+router.register(r'events', views.EventViewSet)
+router.register(r'startups', views.StartupViewSet)
+router.register(r'founders', views.FounderViewSet)
+router.register(r'investors', views.InvestorViewSet)
+router.register(r'partners', views.PartnerViewSet)
+router.register(r'news', views.NewsViewSet)
+router.register(r'users', views.UserViewSet)
+
 urlpatterns = [
+    path('api/', include(router.urls)),
     path("", views.home, name="home"),
 ]

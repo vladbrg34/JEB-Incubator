@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+
+<h1>Liste des Startups</h1>
+<ul>
+    {% for startup in startups %}
+        <li>
+            <h2>{{ startup.name }}</h2>
+            <p><strong>Site Web:</strong> <a href="{{ startup.website_url }}" target="_blank">{{ startup.website_url }}</a></p>
+        </li>
+    {% empty %}
+        <li>Aucune startup trouvée.</li>
+    {% endfor %}
+</ul>
+{% endblock main %}

@@ -1,3 +1,144 @@
+from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.db.models.signals import post_save, m2m_changed
+from django.dispatch import receiver
 
 # Create your models here.
+
+class CustomUserManager(BaseUserManager):
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError("Email must be set")
+        email = self.normalize_email(email)
+        user = self.model(email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("role", "admin")
+
+        if extra_fields.get("is_staff") is not True:
+            raise ValueError("Superuser need is_staff=True.")
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("Superuser need is_superuser=True.")
+
+        return self.create_user(email, password, **extra_fields)
+
+class User(AbstractUser):
+    ROLE_CHOICES = (
+        ("admin", "Admin"),
+        ("founder", "Founder"),
+        ("investor", "Investor"),
+        ("viewer", "Viewer"),
+    )
+
+    username = None
+    email = models.EmailField(unique=True)
+    role = models.CharField(max_length=30, choices=ROLE_CHOICES, default="viewer")
+    image = models.ImageField(upload_to="image/", null=True, blank=True, verbose_name="Profile Picture")
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
+
+    objects = CustomUserManager()
+
+    def __str__(self):
+        return self.email
+
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+        Founder.objects.filter(user=instance).delete()
+        Investor.objects.filter(user=instance).delete()
+        
+        if instance.role == "founder":
+            Founder.objects.create(
+                name=f"{instance.first_name} {instance.last_name}".strip() or instance.email,
+                user=instance
+            )
+        elif instance.role == "investor":
+            Investor.objects.create(
+                name=f"{instance.first_name} {instance.last_name}".strip() or instance.email,
+                email=instance.email,
+                user=instance
+            )
+
+class Event(models.Model):
+    name = models.CharField(max_length=255, null=False, blank=False)
+    date = models.DateTimeField(null=True, blank=True)
+    location = models.CharField(max_length=255, null=True, blank=True)
+    description = models.TextField(null=True, blank=True)
+    event_type = models.CharField(max_length=100, null=True, blank=True)
+    target_audience = models.CharField(max_length=100, null=True, blank=True)
+    image = models.ImageField(upload_to="events_image/", null=True, blank=True, verbose_name="event image")
+
+    def __str__(self):
+        return self.name
+
+class Founder(models.Model):
+    name = models.CharField(max_length=255)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+class Startup(models.Model):
+    name = models.CharField(max_length=255, null=False, blank=False)
+    legal_status = models.CharField(max_length=100, null=True, blank=True)
+    address = models.TextField(null=True, blank=True)
+    email = models.EmailField(null=False, blank=False)
+    phone = models.CharField(max_length=20, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    description = models.TextField(null=True, blank=True)
+    website_url = models.URLField(null=True, blank=True)
+    social_media_url = models.URLField(null=True, blank=True)
+    project_status = models.CharField(max_length=100, null=True, blank=True)
+    needs = models.TextField(null=True, blank=True)
+    sector = models.CharField(max_length=100, null=True, blank=True)
+    maturity = models.CharField(max_length=100, null=True, blank=True)
+    founders = models.ManyToManyField(Founder, related_name='startups', blank=False)
+
+    def __str__(self):
+        return self.name
+
+class Investor(models.Model):
+    name = models.CharField(max_length=255, null=False, blank=False)
+    legal_status = models.CharField(max_length=100, null=True, blank=True)
+    address = models.TextField(null=True, blank=True)
+    email = models.EmailField(null=False, blank=False)
+    phone = models.CharField(max_length=20, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    description = models.TextField(null=True, blank=True)
+    investor_type = models.CharField(max_length=100, null=True, blank=True)
+    investment_focus = models.TextField(null=True, blank=True)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+class Partner(models.Model):
+    name = models.CharField(max_length=255, null=False, blank=False)
+    legal_status = models.CharField(max_length=100, null=True, blank=True)
+    address = models.TextField(null=True, blank=True)
+    email = models.EmailField(null=False, blank=False)
+    phone = models.CharField(max_length=20, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    description = models.TextField(null=True, blank=True)
+    partnership_type = models.CharField(max_length=100, null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+class News(models.Model):
+    news_date = models.DateTimeField(null=True, blank=True)
+    location = models.CharField(max_length=255, null=True, blank=True)
+    title = models.CharField(max_length=255, null=False, blank=False)
+    category = models.CharField(max_length=100, null=True, blank=True)
+    startup = models.ForeignKey(Startup, on_delete=models.SET_NULL, null=True, blank=True)
+    description = models.TextField(null=False, blank=False)
+    image = models.ImageField(upload_to="news_image/", null=True, blank=True, verbose_name="news image")
+
+    def __str__(self):
+        return self.title
