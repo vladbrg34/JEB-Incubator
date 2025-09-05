@@ -33,25 +33,25 @@ python manage.py runserver
 
 ---
 
-# import the data into the database 
+# Import the data into the database 
 
-1 Create a file *.env* :
+1. Create a file *.env* :
 
 Linux
 ```
 touch .env
 ```
 
-2 In the .env file, there are two lines. :
+2. In the .env file, there are two lines. :
 
 ```
 API_BASE_URL=https://api.jeb-incubator.com/
-API_KEY=tocken
+API_KEY=token
 ```
 
-(replace the word “tocken” with your tocken)
+(replace the word “token” with your tocken)
 
-3 Run the command:
+3. Run the command:
 ```
 python manage.py sync_api_data
 ```
