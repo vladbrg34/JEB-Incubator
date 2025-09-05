@@ -1,6 +1,6 @@
-# Jeb indicator's web site
+# JEB Incubator's web site
 
-This documentation was created to provide access to the website of the brand *Jeb indicator*.
+This documentation was created to provide access to the website of the brand *JEB Incubator*.
 
 ---
 
@@ -13,8 +13,7 @@ Use the command in the file JEB/ :
 pip install -r requirements.txt
 ```
 
-Execute this different command to start the server to launch the web page.
-
+Execute these different commands to start the server and launch the web page.
 ```
 python manage.py makemigrations
 ```
@@ -42,14 +41,14 @@ Linux
 touch .env
 ```
 
-2. In the .env file, there are two lines. :
+2. In the .env file, there are two lines :
 
 ```
-API_BASE_URL=https://api.jeb-incubator.com/
+API_BASE_URL=https://api.JEB-Incubator.com/
 API_KEY=token
 ```
 
-(replace the word “token” with your tocken)
+(replace the word “token” with your token)
 
 3. Run the command:
 ```
