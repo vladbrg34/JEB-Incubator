@@ -140,5 +140,9 @@ class News(models.Model):
     description = models.TextField(null=False, blank=False)
     image = models.ImageField(upload_to="news_image/", null=True, blank=True, verbose_name="news image")
 
+    class Meta:
+        verbose_name = "News"
+        verbose_name_plural = "News"
+
     def __str__(self):
         return self.title
