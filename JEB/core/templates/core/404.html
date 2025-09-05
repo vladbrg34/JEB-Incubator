@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+
+{% block main %}
+<section class="error-page">
+    <div class="error-container">
+        <h1>404</h1>
+        <h2>Oops! Page not found</h2>
+        <p>The page you are looking for does not exist or has been moved.</p>
+        <a href="{% url 'home' %}" class="btn-back">Back to homepage</a>
+    </div>
+</section>
+
+<style>
+.error-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    padding: 2rem;
+    text-align: center;
+    background: #f8f4fa;
+}
+
+.error-container {
+    background: #fff;
+    padding: 3rem 2rem;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.error-container h1 {
+    font-size: 6rem;
+    color: #c174f2;
+    margin-bottom: 1rem;
+}
+
+.error-container h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.error-container p {
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+    color: #555;
+}
+
+.btn-back {
+    display: inline-block;
+    padding: 10px 25px;
+    background-color: #c174f2;
+    color: #fff;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-back:hover {
+    background-color: #a05ccf;
+}
+</style>
+{% endblock %}

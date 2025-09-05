@@ -10,7 +10,11 @@
             <p><strong>Category :</strong> {{ news.category|default:"-" }}</p>
             <p><strong>Loc :</strong> {{ news.location|default:"-" }}</p>
             <p>{{ news.description|default:"No description yet." }}</p>
-            <img src="{{ news.image }}" alt="News Image" style="max-width:100%; height:auto; border-radius:8px; margin-top:15px;">
+
+            {% if news.image %}
+                <img src="{{ news.image.url }}" alt="News Image" style="max-width:100%; height:auto; border-radius:8px; margin-top:15px;">
+            {% endif %}
+
             <div class="back">
                 <a href="{% url 'news_list' %}">&larr; Back to news</a>
             </div>

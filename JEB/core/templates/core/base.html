@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JEB Incubator</title>
     <link rel="icon" type="image/png" href="{% static 'core/images/logo.png' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <header>
@@ -24,8 +23,15 @@
                 </ul>
 
                 <div class="nav-actions">
-                    <button class="search-btn"><i class="fas fa-search"></i></button>
-                    <button class="profile-btn"><i class="fas fa-user-circle"></i></button>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'logout' %}" class="logout-form">
+                            {% csrf_token %}
+                            <a href="/dashboard" class="user-greeting">Hello, {{ request.user.first_name|default:request.user.email }}</a>
+                            <button type="submit" class="btn-logout">Logout</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-login">Login</a>
+                    {% endif %}
                 </div>
             </div>
         </nav>
@@ -50,9 +56,9 @@
             <div class="footer-section">
                 <h3>Fast links</h3>
                 <ul>
-                    <li><a href="#">Projects</a></li>
-                    <li><a href="#">News</a></li>
-                    <li><a href="#">About</a></li>
+                    <li><a href="/startups">Projects</a></li>
+                    <li><a href="/news">News</a></li>
+                    <li><a href="/about">About</a></li>
                 </ul>
             </div>
             <div class="footer-section">
@@ -62,7 +68,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>© 2025 JEB Incubator</p>
+            <p>Â© 2025 JEB Incubator</p>
             <p><a href="#">Legal mention</a> | <a href="#">Policy</a></p>
         </div>
     </footer>
@@ -83,7 +89,7 @@
         body {
             font-family: 'Arial', sans-serif;
             background-color: #FFF;
-            color: rgb(255, 255, 255);
+            color: rgb(0, 0, 0);
         }
 
         .navbar {
@@ -136,29 +142,56 @@
         .nav-links .active {
             color: #000000;
         }
-
+    
         .nav-actions {
             display: flex;
+            align-items: center;
             gap: 1rem;
         }
 
-        .search-btn,
-        .profile-btn {
-            background: #ffffff;
-            border: none;
-            border-radius: 50%;
-            width: 35px;
-            height: 35px;
+        .logout-form {
             display: flex;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.3s;
+            gap: 10px;
         }
 
-        .search-btn:hover,
-        .profile-btn:hover {
-            background: #C174F2;
+        .user-greeting {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .user-greeting:hover {
+            text-decoration: underline;
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            background-color: #ffffff;
+            color: #c174f2;
+            border: none;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .btn-logout:hover {
+            background-color: #c174f2;
+            color: #ffffff;
+        }
+
+        .btn-login {
+            padding: 8px 16px;
+            background-color: #ffffff;
+            color: #c174f2;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .btn-login:hover {
+            background-color: #c174f2;
             color: #ffffff;
         }
 

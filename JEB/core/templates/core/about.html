@@ -2,99 +2,146 @@
 {% load static %}
 
 {% block main %}
-<section class="about">
-    <div class="about-container">
-        <div class="about-mission">
-                <h2>Our history</h2>
-                <p>
-                the history is :
-                </p>
-                <h2>Our mission</h2>
-                <p>
-                    The goal of this web platform is to showcase projects emerging from a startup incubator.
-                </p>
-        </div>
-        <h2>Our team</h2>
-        <div class="team-grid">
-            <div class="team-member">
-                <img src="https://via.placeholder.com/150" alt="Membre 1">
-                <h3>Fist name Last name</h3>
-                <p>Position :</p>
-                <p>Contact :</p>
-            </div>
-            <div class="team-member">
-                <img src="https://via.placeholder.com/150" alt="Membre 2">
-                <h3>Fist name Last name</h3>
-                <p>Position :</p>
-                <p>Contact : </p>
-            </div>
-        </div>
-        <div class="about-image">
-            <img src="{% static 'core/images/start-up.webp' %}" alt="Startup Image">
-        </div>
+<section class="about" style="max-width:1200px;margin:3rem auto;padding:0 2rem;">
+
+    <header class="section-head">
+        <h1>About JEB Incubation</h1>
+    </header>
+
+    <div class="card-grid" style="margin-bottom:2rem;">
+        <article class="card about-card">
+            <h2>Mission</h2>
+            <p>We empower founders with mentorship, network access, and resources to turn ideas into impactful companies.</p>
+        </article>
+
+        <article class="card about-card">
+            <h2>Vision</h2>
+            <p>To be a catalyst for innovation in our region by connecting startups, investors, and institutions.</p>
+        </article>
     </div>
+
+    <header class="section-head" style="margin-top:3rem;">
+        <h2>Partners</h2>
+    </header>
+    <div class="logo-grid">
+        {% for p in partners %}
+        <a class="logo-item" {% if p.website %}href="{{ p.website }}" target="_blank" rel="noopener"{% endif %} title="{{ p.name }}">
+            {% if p.logo %}<img src="{{ p.logo.url }}" alt="{{ p.name }}">{% else %}{{ p.name }}{% endif %}
+        </a>
+        {% empty %}
+        <p style="text-align:center;">No partners listed.</p>
+        {% endfor %}
+    </div>
+
+    <header class="section-head" style="margin-top:3rem;">
+        <h2>Contact</h2>
+    </header>
+    <article class="card about-card">
+        {% firstof about.contact_html about.contact_text as contact_html %}
+        {% if contact_html %}
+            <div>{{ contact_html|striptags }}</div>
+        {% else %}
+            <p><i class="fas fa-envelope"></i> <a href="mailto:contact@jeb.edu">contact@jeb.edu</a></p>
+            <p><i class="fas fa-phone"></i> +33 1 23 45 67 89</p>
+            {% if about.address %}
+            <p><i class="fas fa-location-dot"></i> {{ about.address }}</p>
+            {% endif %}
+        {% endif %}
+    </article>
+
 </section>
 
 <style>
-    .about {
-        max-width: 1200px;
-        margin: auto;
-        padding: 2rem;
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #fafafa;
+        margin: 0;
+        padding: 0;
+        color: #222;
     }
 
-    .about-container {
+    .section-head {
         display: flex;
-        flex-wrap: wrap;
-        gap: 2rem;
-        justify-content: center;
+        justify-content: flex-start;
         align-items: center;
-    }
-
-    .about-text {
-        background-color: #F18585;
+        gap: 1rem;
+        margin-bottom: 1rem;
         color: #000;
-        padding: 2rem;
-        border-radius: 8px;
-        flex: 1 1 300px;
-        max-width: 400px;
     }
 
-    .about-text h1 {
-        font-size: 1.5rem;
-        font-weight: bold;
-        line-height: 1.6;
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
     }
 
-    .about-image {
-        background-color: #F18585;
-        border-radius: 8px;
-        flex: 1 1 400px;
-        max-width: 600px;
+    .card, .about-card {
+        background: linear-gradient(135deg, #F8CACF 0%, #EED5FB 100%);
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        cursor: default;
+        transition: all 0.3s ease-in-out;
         display: flex;
-        justify-content: right;
-        align-items: right;
+        flex-direction: column;
+        padding: 25px;
+        color: #222;
     }
 
-    .about-image img {
-        max-width: 100%;
-        border-radius: 8px;
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 20px rgba(0,0,0,0.15);
     }
 
-    .about-scroll {
+    .card h2, .card h3 {
+        margin: 0.3rem 0 0.6rem;
         text-align: center;
-        margin-top: 2rem;
+        color: #222;
     }
 
-    .about-scroll a {
-        font-weight: bold;
+    .card p {
+        text-align: center;
+        font-size: 0.95rem;
+        color: #444;
+    }
+
+    .muted {
+        font-size: 0.85rem;
+        color: #666;
+        text-align: center;
+    }
+
+    .logo-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        align-items: center;
+        justify-items: center;
+    }
+
+    .logo-item {
+        background: linear-gradient(135deg, #F8CACF 0%, #EED5FB 100%);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        min-height: 90px;
+        width: 100%;
         text-decoration: none;
-        color: #000;
-        font-size: 0.9rem;
+        color: #1C232E;
+        transition: all 0.3s ease-in-out;
     }
 
-    .about-scroll a:hover {
-        text-decoration: underline;
+    .logo-item:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 12px 20px rgba(0,0,0,0.15);
     }
 
+    .logo-item img {
+        max-width: 120px;
+        max-height: 48px;
+        object-fit: contain;
+    }
 </style>
-{% endblock main %}
+{% endblock %}
+

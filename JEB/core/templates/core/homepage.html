@@ -5,18 +5,106 @@
 <section class="hero">
     <div class="hero-container">
         <div class="hero-text">
-            <h1>JEB Incubation to bring<br>start-up to the top !</h1>
+            <h1>JEB Incubator to bring<br>start-up to the top !</h1>
+            <p>We empower entrepreneurs with resources, mentorship, and access to investors to accelerate growth.</p>
         </div>
 
         <div class="hero-image">
             <img src="{% static 'core/images/start-up.webp' %}" alt="Startup Image">
         </div>
     </div>
+</section>
 
-    <div class="hero-scroll">
-        <a href="#about">En savoir plus <br> ↓</a>
+<section id="services" class="section">
+    <header class="section-head">
+        <h2>Our Services</h2>
+    </header>
+    <div class="card-grid">
+        <article class="card">
+            <h3>Mentorship</h3>
+            <p>Guidance from experienced founders and experts to scale your idea.</p>
+        </article>
+        <article class="card">
+            <h3>Funding Access</h3>
+            <p>Connecting startups with business angels, venture capital, and grants.</p>
+        </article>
+        <article class="card">
+            <h3>Workspace</h3>
+            <p>Collaborative coworking spaces with modern infrastructure.</p>
+        </article>
+        <article class="card">
+            <h3>Networking</h3>
+            <p>Exclusive events to meet investors, partners, and other founders.</p>
+        </article>
     </div>
 </section>
+
+<section id="startups" class="section">
+    <header class="section-head">
+        <h2>Latest Startups</h2>
+    </header>
+    <div class="card-grid">
+        {% for s in startups %}
+        <article class="card">
+            <h3>{{ s.name }}</h3>
+            <p>{{ s.sector }}</p>
+            <a href="{% url 'startup_detail' s.id %}" class="btn-link">Read more</a>
+        </article>
+        {% empty %}
+        <p>No startups available.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="news" class="section">
+    <header class="section-head">
+        <h2>Latest News</h2>
+    </header>
+    <div class="card-grid">
+        {% for n in news %}
+        <article class="card">
+            <h3>{{ n.title }}</h3>
+            <p>{{ n.summary|truncatewords:25 }}</p>
+            <a href="{% url 'news_detail' n.id %}" class="btn-link">Read more</a>
+        </article>
+        {% empty %}
+        <p>No news published yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="partners" class="section">
+    <header class="section-head">
+        <h2>Our Partners</h2>
+    </header>
+    <div class="logo-grid">
+        {% for p in partners %}
+        <div class="logo-item" title="{{ p.name }}">
+            {% if p.logo %}
+            <img src="{{ p.logo.url }}" alt="{{ p.name }}">
+            {% else %}
+            {{ p.name }}
+            {% endif %}
+        </div>
+        {% empty %}
+        <p>No partners yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if not user.is_authenticated %}
+
+<section id="cta" class="section" style="text-align:center;">
+    <h2>Ready to launch your startup?</h2>
+    <p>Join JEB Incubator and accelerate your journey today.</p>
+
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'register' %}" class="cta-btn">Apply Now</a>
+    </div>
+
+</section>
+{% endif %}
+
 
 <style>
     .hero {
@@ -34,49 +122,135 @@
     }
 
     .hero-text {
-        background-color: #c58b87; /* couleur proche de ton maquette */
+        background: linear-gradient(135deg, #F8CACF, #EED5FB);
         color: #000;
         padding: 2rem;
-        border-radius: 8px;
+        border-radius: 15px;
         flex: 1 1 300px;
         max-width: 400px;
     }
 
     .hero-text h1 {
-        font-size: 1.5rem;
+        font-size: 1.8rem;
         font-weight: bold;
-        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .hero-text p {
+        font-size: 1rem;
+        color: #333;
     }
 
     .hero-image {
-        background-color: #c58b87;
-        border-radius: 8px;
+        background: linear-gradient(135deg, #F8CACF, #EED5FB);
+        border-radius: 15px;
         flex: 1 1 400px;
         max-width: 600px;
         display: flex;
         justify-content: center;
         align-items: center;
+        padding: 1rem;
     }
 
     .hero-image img {
         max-width: 100%;
-        border-radius: 8px;
+        border-radius: 12px;
     }
 
-    .hero-scroll {
-        text-align: center;
-        margin-top: 2rem;
+    .section {
+        max-width: 1200px;
+        margin: 3rem auto;
+        padding: 0 2rem;
     }
 
-    .hero-scroll a {
-        font-weight: bold;
-        text-decoration: none;
+    .section-head {
+        margin-bottom: 1.5rem;
         color: #000;
-        font-size: 0.9rem;
     }
 
-    .hero-scroll a:hover {
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .card {
+        background: linear-gradient(135deg, #F8CACF, #EED5FB);
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+        margin-bottom: 0.5rem;
+        color: #000;
+    }
+
+    .card p {
+        font-size: 0.95rem;
+        color: #444;
+    }
+
+    .btn-link {
+        display: inline-block;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: #C174F2;
+        text-decoration: none;
+    }
+
+    .btn-link:hover {
         text-decoration: underline;
+    }
+
+    .logo-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        align-items: center;
+        justify-items: center;
+    }
+
+    .logo-item {
+        background: linear-gradient(135deg, #F8CACF, #EED5FB);
+        border-radius: 12px;
+        padding: 1rem;
+        min-height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .logo-item img {
+        max-width: 120px;
+        max-height: 48px;
+        object-fit: contain;
+    }
+
+    .cta-btn {
+        display: inline-block;
+        padding: 12px 25px;
+        margin-top: 1rem;
+        background: #C174F2;
+        color: #fff;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .cta-btn:hover {
+        background: #000;
     }
 </style>
 {% endblock main %}
+
