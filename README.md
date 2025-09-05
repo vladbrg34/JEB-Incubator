@@ -29,7 +29,6 @@ python manage.py createsuperuser # The email address must be a gmail.com address
 
 ```
 python manage.py runserver
-
 ```
 
 ---
