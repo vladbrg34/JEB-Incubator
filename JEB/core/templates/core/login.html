@@ -9,14 +9,25 @@
         <form method="POST" class="auth-form">
             {% csrf_token %}
             {% for field in form %}
-            <div class="form-group">
-                {{ field.label_tag }}
-                {{ field }}
-                {% if field.errors %}
-                <p class="error">{{ field.errors }}</p>
-                {% endif %}
-            </div>
-            {% endfor %}
+<div class="form-group">
+    {{ field.label_tag }}
+
+    {% if field.name == "password" %}
+        <div class="password-wrapper">
+            {{ field }}
+            <span class="toggle-password">
+                <i class="fa fa-eye"></i>
+            </span>
+        </div>
+    {% else %}
+        {{ field }}
+    {% endif %}
+
+    {% if field.errors %}
+        <p class="error">{{ field.errors }}</p>
+    {% endif %}
+</div>
+{% endfor %}
             <button type="submit" class="btn-submit">Login</button>
         </form>
 
@@ -25,6 +36,29 @@
 </section>
 
 <style>
+    .password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 40px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #888;
+    font-size: 1rem;
+}
+
+.toggle-password:hover {
+    color: #c174f2;
+}
 .auth-page {
     display: flex;
     justify-content: center;
@@ -121,4 +155,21 @@
     }
 }
 </style>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const pwd = document.querySelector(".toggle-password");
+        const pwdInput = document.querySelector('input[type="password"]');
+    
+        if (pwd && pwdInput) {
+            pwd.addEventListener("click", function () {
+                const type = pwdInput.getAttribute("type") === "password" ? "text" : "password";
+                pwdInput.setAttribute("type", type);
+                this.innerHTML = type === "password" 
+                    ? '<i class="fa fa-eye"></i>' 
+                    : '<i class="fa fa-eye-slash"></i>';
+            });
+        }
+    });
+    </script>
 {% endblock %}
+    
