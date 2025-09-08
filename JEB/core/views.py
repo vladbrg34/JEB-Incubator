@@ -11,6 +11,8 @@ from .serializers import (
     EventSerializer, StartupSerializer, FounderSerializer,
     InvestorSerializer, PartnerSerializer, NewsSerializer, UserSerializer
 )
+from django.core.paginator import Paginator
+from django.db.models import Q
 from .decorators import role_required
 import requests
 
@@ -101,7 +103,37 @@ def about(request):
 
 def startup_page(request):
     startups = Startup.objects.all()
-    return render(request, "core/startups.html", {"startups": startups})
+    query = request.GET.get("q")
+    sector = request.GET.get("sector")
+    maturity = request.GET.get("maturity")
+    status = request.GET.get("status")
+
+    if query:
+        startups = startups.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(sector__icontains=query) |
+            Q(maturity__icontains=query) |
+            Q(project_status__icontains=query)
+        )
+    if sector and sector != "All sectors":
+        startups = startups.filter(sector=sector)
+    if maturity and maturity != "All maturities":
+        startups = startups.filter(maturity=maturity)
+    if status and status != "All statuses":
+        startups = startups.filter(legal_status=status)
+
+    paginator = Paginator(startups, 10)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "page_obj": page_obj,
+        "sectors": ["All sectors"] + list(Startup.objects.values_list("sector", flat=True).distinct()),
+        "maturities": ["All maturities"] + list(Startup.objects.values_list("maturity", flat=True).distinct()),
+        "statuses": ["All statuses"] + list(Startup.objects.values_list("legal_status", flat=True).distinct()),
+    }
+    return render(request, "core/startups.html", context)
 
 def startup_detail_page(request, startups_id):
     try:
