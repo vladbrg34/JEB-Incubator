@@ -25,4 +25,6 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
 
     path("api/", include(router.urls)),
+
+    path("events/", views.events_page, name="events"),
 ]

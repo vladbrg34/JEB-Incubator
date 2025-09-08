@@ -88,6 +88,10 @@ def news_detail_page(request, news_id):
         news_item = None
     return render(request, "core/news_detail.html", {"news": news_item})
 
+def events_page(request):
+    events = Event.objects.all()
+    return render(request, "core/event.html", {"event" : events})
+
 # ADMIN / STARTUP AREA: API ViewSets
 
 @method_decorator(role_required(roles=["admin"]), name='dispatch')
