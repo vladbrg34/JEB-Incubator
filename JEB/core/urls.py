@@ -26,4 +26,7 @@ urlpatterns = [
     path("profile/", views.profile_page, name="profile"),
 
     path("api/", include(router.urls)),
+
+    path("events/", views.events_page, name="events"),
+    path("events/<int:event_id>/", views.events_detail_page, name="events_detail"),
 ]

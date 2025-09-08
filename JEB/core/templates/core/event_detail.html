@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="event-detail">
+    {% if event %}
+        <div class="card">
+            <h2>{{ event.name }}</h2>
+            <p><strong>Date :</strong> {{ event.event_date|default:"-" }}</p>
+            <p><strong>Type :</strong> {{ event.event_type|default:"-" }}</p>
+            <p><strong>Loc :</strong> {{ event.location|default:"-" }}</p>
+            <p>{{ event.description|default:"No description yet." }}</p>
+
+            {% if event.image %}
+                <img src="{{ event.image.url }}" alt="Event Image" style="max-width:100%; height:auto; border-radius:8px; margin-top:15px;">
+            {% endif %}
+
+            <div class="back">
+                <a href="{% url 'events' %}">&larr; Back to events</a>
+            </div>
+        </div>
+    {% else %}
+        <p>Event lost</p>
+        <div class="back">
+            <a href="{% url 'events' %}">&larr; Back to events</a>
+        </div>
+    {% endif %}
+</section>
+
+<style>
+body {
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+.event-detail {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.event-detail .card {
+    background-color: #f6f6f6;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+.event-detail h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.event-detail p {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #555;
+}
+
+.event-detail .back {
+    margin-top: 20px;
+}
+
+.event-detail .back a {
+    text-decoration: none;
+    color: #f06a6a;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
