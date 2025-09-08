@@ -92,6 +92,14 @@ def events_page(request):
     events = Event.objects.all()
     return render(request, "core/event.html", {"event" : events})
 
+def events_detail_page(request, event_id):
+    try:
+        events_item = Event.objects.get(pk=event_id)
+    except Event.DoesNotExist:
+        events_item = None
+    return render(request, "core/event_detail.html", {"event": events_item})
+
+
 # ADMIN / STARTUP AREA: API ViewSets
 
 @method_decorator(role_required(roles=["admin"]), name='dispatch')
