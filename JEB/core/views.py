@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import CustomUserCreationForm, CustomAuthenticationForm
+from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, CustomPasswordChangeForm
 from rest_framework import viewsets
 from django.utils.decorators import method_decorator
 from django.http import HttpResponseForbidden
@@ -46,15 +46,48 @@ def logout_page(request):
 
 @login_required(login_url='login')
 def dashboard(request):
-    return render(request, 'core/dashboard.html')
+    user = request.user
+
+    if user.role == "admin":
+        return render(request, 'core/dashboard.html', { "is_admin": True, "is_founder": False, "is_investor": False, "is_viewers": False, })
+    if user.role == "founder":
+        return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": True, "is_investor": False, "is_viewers": False, })
+    if user.role == "investor":
+        return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": False, "is_investor": True, "is_viewers": False, })
+    
+    return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": False, "is_investor": False, "is_viewers": True, })
+
+@login_required
+def profile_page(request):
+    user = request.user
+
+    if request.method == "POST":
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=user)
+        password_form = CustomPasswordChangeForm(user, request.POST)
+
+        if "update_profile" in request.POST and form.is_valid():
+            form.save()
+            messages.success(request, "Profil mis à jour avec succès.")
+            return redirect("profile")
+
+        elif "change_password" in request.POST and password_form.is_valid():
+            password_form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Mot de passe mis à jour avec succès.")
+            return redirect("profile")
+    else:
+        form = ProfileUpdateForm(instance=user)
+        password_form = CustomPasswordChangeForm(user)
+
+    return render(request, "core/profile.html", { "form": form, "password_form": password_form, })
 
 # PUBLIC AREA VIEWS
 
 def home(request):
-    startups = Startup.objects.order_by('-created_at')[:5]
-    news = News.objects.order_by('-news_date')[:5]
+    startups = Startup.objects.order_by('-created_at')[:4]
+    news = News.objects.order_by('-news_date')[:4]
     partners = Partner.objects.all()
-    events = Event.objects.order_by('-date')[:5]
+    events = Event.objects.order_by('-date')[:4]
     return render(request, "core/homepage.html", {
         "startups": startups,
         "news": news,
@@ -126,11 +159,8 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
 
 def api_redirect_home(request):
-    """
-    Cette view est associée à /api/ et retourne la homepage HTML
-    """
-    startups = Startup.objects.order_by('-created_at')[:3]
-    news = News.objects.order_by('-news_date')[:3]
+    startups = Startup.objects.order_by('created_at')[:4]
+    news = News.objects.order_by('news_date')[:4]
     partners = Partner.objects.all()
     
     return render(request, "core/homepage.html", {

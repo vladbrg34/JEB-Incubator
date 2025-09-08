@@ -23,6 +23,7 @@ urlpatterns = [
     path("register/", views.register_page, name="register"),
     path("logout/", views.logout_page, name="logout"),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path("profile/", views.profile_page, name="profile"),
 
     path("api/", include(router.urls)),
 ]
