@@ -4,7 +4,7 @@
 {% block main %}
 <section class="startups-page">
     <header class="search-header">
-        <h2>🔍 Discover the <span class="highlight">startups</span></h2>
+        <h2>🔍 Discover <span class="highlight">projects</span></h2>
         <div class="search-bar">
             <form method="get" class="filters-form">
                 <input type="text" name="q" placeholder="Search by name, sector..." value="{{ request.GET.q }}" />
@@ -180,7 +180,13 @@ h2, h3 {
     font-weight: 600;
     color: #F18585;
 }
-
+@media (max-width: 550px) { /* for small screen */
+    .startup-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.8rem;
+    }
+}
 .see-more {
     background: #F6AEAE;
     color: #111;
