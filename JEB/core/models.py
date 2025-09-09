@@ -39,6 +39,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=30, choices=ROLE_CHOICES, default="viewer")
     image = models.ImageField(upload_to="image/", null=True, blank=True, verbose_name="Profile Picture")
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -50,20 +51,15 @@ class User(AbstractUser):
 
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
-        Founder.objects.filter(user=instance).delete()
-        Investor.objects.filter(user=instance).delete()
-        
         if instance.role == "founder":
-            Founder.objects.create(
-                name=f"{instance.first_name} {instance.last_name}".strip() or instance.email,
-                user=instance
-            )
+            founder, _ = Founder.objects.get_or_create(user=instance)
+            founder.name = f"{instance.first_name} {instance.last_name}".strip() or instance.email
+            founder.save()
         elif instance.role == "investor":
-            Investor.objects.create(
-                name=f"{instance.first_name} {instance.last_name}".strip() or instance.email,
-                email=instance.email,
-                user=instance
-            )
+            investor, _ = Investor.objects.get_or_create(user=instance)
+            investor.name = f"{instance.first_name} {instance.last_name}".strip() or instance.email
+            investor.email = instance.email
+            investor.save()
 
 class Event(models.Model):
     name = models.CharField(max_length=255, null=False, blank=False)
@@ -73,6 +69,7 @@ class Event(models.Model):
     event_type = models.CharField(max_length=100, null=True, blank=True)
     target_audience = models.CharField(max_length=100, null=True, blank=True)
     image = models.ImageField(upload_to="events_image/", null=True, blank=True, verbose_name="event image")
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -80,6 +77,7 @@ class Event(models.Model):
 class Founder(models.Model):
     name = models.CharField(max_length=255)
     user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -99,6 +97,7 @@ class Startup(models.Model):
     sector = models.CharField(max_length=100, null=True, blank=True)
     maturity = models.CharField(max_length=100, null=True, blank=True)
     founders = models.ManyToManyField(Founder, related_name='startups', blank=False)
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -114,6 +113,7 @@ class Investor(models.Model):
     investor_type = models.CharField(max_length=100, null=True, blank=True)
     investment_focus = models.TextField(null=True, blank=True)
     user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -127,6 +127,7 @@ class Partner(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     description = models.TextField(null=True, blank=True)
     partnership_type = models.CharField(max_length=100, null=True, blank=True)
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -139,6 +140,7 @@ class News(models.Model):
     startup = models.ForeignKey(Startup, on_delete=models.SET_NULL, null=True, blank=True)
     description = models.TextField(null=False, blank=False)
     image = models.ImageField(upload_to="news_image/", null=True, blank=True, verbose_name="news image")
+    external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     class Meta:
         verbose_name = "News"
