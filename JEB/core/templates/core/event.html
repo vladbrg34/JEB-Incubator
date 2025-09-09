@@ -54,7 +54,8 @@
     }
 
     .card {
-        background: #F8CACF;
+        background: #FFF;
+        border: 1px solid #eee;
         border-radius: 15px;
         box-shadow: 0 6px 12px rgba(0,0,0,0.1);
         cursor: pointer;
@@ -66,6 +67,7 @@
     }
 
     .card:hover {
+        border-color: #C174f2;
         transform: translateY(-8px) scale(1.02);
         box-shadow: 0 12px 20px rgba(0,0,0,0.15);
     }
@@ -92,15 +94,17 @@
     }
 
     .see-more {
-        display: inline-block;
+        background: #F6AEAE;
+        color: #111;
         padding: 6px 12px;
-        background: rgba(255,255,255,0.6);
-        border-radius: 6px;
-        transition: background 0.2s;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        transition: background 0.25s;
     }
 
-    .see-more:hover {
-        background: rgba(255,255,255,0.9);
+    .startup-card:hover .see-more {
+        background: #C174F2;
+        color: #fff;
     }
 
 </style>
