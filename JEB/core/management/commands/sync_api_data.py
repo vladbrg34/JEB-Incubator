@@ -5,14 +5,18 @@ from core.models import Startup, Investor, Partner, Event, News, User, Founder
 from django.utils.dateparse import parse_datetime
 from django.utils.timezone import make_aware
 from django.core.files.base import ContentFile
+from django.db.models.signals import post_save
+from core.models import create_user_profile
+
 
 def parse_date(value):
-        if not value:
-            return None
-        dt = parse_datetime(value)
-        if dt and dt.tzinfo is None:
-            return make_aware(dt)
-        return dt
+    if not value:
+        return None
+    dt = parse_datetime(value)
+    if dt and dt.tzinfo is None:
+        return make_aware(dt)
+    return dt
+
 
 class Command(BaseCommand):
     help = "Synchronize data from external JEB API"
@@ -30,12 +34,16 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         self.stdout.write(self.style.NOTICE("Starting synchronization..."))
 
+        post_save.disconnect(create_user_profile, sender=User)
+
         self.sync_users()
         self.sync_startups()
         self.sync_investors()
         self.sync_partners()
         self.sync_events()
         self.sync_news()
+
+        post_save.connect(create_user_profile, sender=User)
 
         self.stdout.write(self.style.SUCCESS("Synchronization completed."))
 
@@ -51,7 +59,7 @@ class Command(BaseCommand):
                 details = item 
 
             startup_obj, created = Startup.objects.update_or_create(
-                id=details["id"],
+                external_id=details["id"],
                 defaults={
                     "name": details.get("name", item["name"]),
                     "legal_status": details.get("legal_status", item.get("legal_status")),
@@ -68,14 +76,21 @@ class Command(BaseCommand):
                     "maturity": details.get("maturity", item.get("maturity")),
                 }
             )
-            founder_ids = []
+
             for f in details.get("founders", []):
-                founder_obj, _ = Founder.objects.update_or_create(
-                    id=f.get("id"),
-                    defaults={"name": f.get("name", "Inconnu")}
+                name = f.get("name")
+                f_name = name.split(" ")[0] if " " in name else name
+                l_name = name.split(" ")[1] if " " in name else ""
+            
+                linked_user = User.objects.filter(first_name=f_name, last_name=l_name).first()
+
+                founder_obj, _ = Founder.objects.get_or_create(
+                    user=linked_user,
+                    defaults={"name": name}
                 )
-                founder_ids.append(founder_obj.id)
-            startup_obj.founders.set(founder_ids)
+
+                startup_obj.founders.add(founder_obj)
+
 
         self.stdout.write(self.style.SUCCESS(f"{len(data)} startups synchronized."))
 
@@ -83,7 +98,7 @@ class Command(BaseCommand):
         data = self.fetch_data("investors")
         for item in data:
             Investor.objects.update_or_create(
-                id=item["id"],
+                external_id=item["id"],
                 defaults={
                     "name": item["name"],
                     "legal_status": item.get("legal_status"),
@@ -101,7 +116,7 @@ class Command(BaseCommand):
         data = self.fetch_data("partners")
         for item in data:
             Partner.objects.update_or_create(
-                id=item["id"],
+                external_id=item["id"],
                 defaults={
                     "name": item["name"],
                     "legal_status": item.get("legal_status"),
@@ -112,13 +127,13 @@ class Command(BaseCommand):
                     "partnership_type": item.get("partnership_type"),
                 }
             )
-        self.stdout.write(self.style.SUCCESS(f"{len(data)} parteners synchonized."))
+        self.stdout.write(self.style.SUCCESS(f"{len(data)} partners synchronized."))
 
     def sync_events(self):
         data = self.fetch_data("events")
         for item in data:
             event_obj, created = Event.objects.update_or_create(
-                id=item["id"],
+                external_id=item["id"],
                 defaults={
                     "name": item["name"],
                     "date": parse_date(item.get("date")),
@@ -148,16 +163,21 @@ class Command(BaseCommand):
         for item in data:
             news_detail = self.fetch_data(f"news/{item['id']}")
             news_obj, created = News.objects.update_or_create(
-                id=news_detail["id"],
+                external_id=news_detail["id"],
                 defaults={
                     "title": news_detail["title"],
                     "news_date": parse_date(news_detail.get("news_date")),
                     "location": news_detail.get("location"),
                     "category": news_detail.get("category"),
-                    "startup_id": news_detail.get("startup_id"),
                     "description": news_detail.get("description") or "",
                 }
             )
+
+            if news_detail.get("startup_id"):
+                startup = Startup.objects.filter(external_id=news_detail["startup_id"]).first()
+                if startup:
+                    news_obj.startup = startup
+                    news_obj.save()
 
             try:
                 image_response = requests.get(
@@ -177,6 +197,7 @@ class Command(BaseCommand):
         data = self.fetch_data("users")
         for item in data:
             user, created = User.objects.update_or_create(
+                external_id=item["id"],
                 email=item["email"],
                 defaults={
                     "first_name": item["name"].split(" ")[0] if " " in item["name"] else item["name"],
@@ -188,9 +209,7 @@ class Command(BaseCommand):
             try:
                 image_response = requests.get(
                     f"{settings.API_BASE_URL}/users/{item['id']}/image",
-                    headers={
-                        "X-Group-Authorization": f"{settings.API_KEY}",
-                    },
+                    headers={"X-Group-Authorization": f"{settings.API_KEY}"},
                     stream=True
                 )
                 if image_response.status_code == 200:

@@ -1,0 +1,331 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="startups-page">
+    <header class="search-header">
+        <h2>🔍 Manage the <span class="highlight">startups</span></h2>
+        <div class="search-bar">
+            <form method="get" class="filters-form">
+                <input type="text" name="q" placeholder="Search by name, sector..." value="{{ request.GET.q }}" />
+
+                <select name="sector" onchange="this.form.submit()">
+                    {% for s in sectors %}
+                        <option value="{{ s }}" {% if request.GET.sector == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="maturity" onchange="this.form.submit()">
+                    {% for m in maturities %}
+                        <option value="{{ m }}" {% if request.GET.maturity == m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="status" onchange="this.form.submit()">
+                    {% for st in statuses %}
+                        <option value="{{ st }}" {% if request.GET.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </header>
+    <div class="startups-list">
+        {% for startup in page_obj %}
+            <div class="startup-card" onclick="window.location.href='/dashboard/startups/{{ startup.id }}';">
+                <div class="startup-info">
+                    <h3>{{ startup.name }}</h3>
+                    <p>{{ startup.description|default:"No description yet"|truncatewords:18 }}</p>
+                </div>
+                <div class="startup-meta">
+                    <span class="see-more">→ See more</span>
+                </div>
+            </div>
+        {% empty %}
+            <p class="empty">⚠️ No startups found.</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}&sector={{ request.GET.sector }}&maturity={{ request.GET.maturity }}&status={{ request.GET.status }}">
+                ← Previous
+            </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+                <span class="current">{{ num }}</span>
+            {% else %}
+                <a href="?page={{ num }}&q={{ request.GET.q }}&sector={{ request.GET.sector }}&maturity={{ request.GET.maturity }}&status={{ request.GET.status }}">
+                    {{ num }}
+                </a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}&sector={{ request.GET.sector }}&maturity={{ request.GET.maturity }}&status={{ request.GET.status }}">
+                Next →
+            </a>
+        {% endif %}
+
+    </div>
+    {% endif %}
+    <div class="startup-form-wrapper">
+        <div class="startup-container">
+            <h2>Create a New Startup</h2>
+
+            <form method="POST" class="startup-form">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="error">{{ field.errors }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn-submit">Create Startup</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<style>
+/* ---------------- GLOBAL ---------------- */
+body {
+    font-family: 'Open Sans', sans-serif;
+    background: #fafafa;
+    margin: 0;
+    padding: 0;
+    color: #111;
+}
+
+h2, h3 {
+    font-weight: 600;
+    font-family: "Montserrat", sans-serif;
+}
+
+/* ---------------- HEADER ---------------- */
+.search-header {
+    text-align: center;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+.search-header h2 {
+    font-size: 1.8rem;
+}
+
+.search-header .highlight {
+    background: linear-gradient(90deg, #C174F2, #F18585);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.search-bar {
+    margin: 1.5rem auto 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    max-width: 800px;
+}
+
+.search-bar input,
+.search-bar select {
+    padding: 12px 16px;
+    border-radius: 30px;
+    border: 1px solid #ddd;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border 0.2s;
+    background: #fff;
+}
+
+.search-bar input:focus,
+.search-bar select:focus {
+    border-color: #C174F2;
+}
+
+/* ---------------- LIST ---------------- */
+.startups-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 800px;
+    margin: auto;
+    margin-bottom: 4rem;
+}
+
+/* ---------------- CARD ---------------- */
+.startup-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+    transition: border 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+}
+
+.startup-card:hover {
+    border-color: #C174F2;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+
+.startup-info h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: #C174F2;
+}
+
+.startup-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #444;
+}
+
+.startup-meta {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #F18585;
+}
+
+.see-more {
+    background: #F6AEAE;
+    color: #111;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    transition: background 0.25s;
+}
+
+.startup-card:hover .see-more {
+    background: #C174F2;
+    color: #fff;
+}
+
+.pagination { display:flex; justify-content:center; gap:0.5rem; margin:2rem 0; }
+.pagination a, .pagination span { padding:6px 12px; border:1px solid #ddd; border-radius:6px; text-decoration:none; color:#111; }
+.pagination a:hover { background:#C174F2; color:#fff; border-color:#C174F2; }
+.pagination .current { background:#F18585; color:#fff; border-color:#F18585; }
+
+/* ---------------- CREATE STARTUP ---------------- */
+
+/* Wrapper pour centrer le formulaire */
+.startup-form-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: #ffffff;
+}
+
+/* Bloc du formulaire */
+.startup-container {
+    background: #fff;
+    padding: 2.5rem 3rem;
+    border-radius: 15px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+/* Titre */
+.startup-container h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    color: #C174F2;
+}
+
+/* ---------------- FORM ---------------- */
+.startup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.form-group label {
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.25s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #C174F2;
+    outline: none;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.error {
+    color: red;
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+}
+
+/* ---------------- BUTTON ---------------- */
+.btn-submit {
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #C174F2, #F18585);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.3s ease;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+@media (max-width: 500px) {
+    .startup-container {
+        padding: 2rem 1.5rem;
+    }
+}
+
+/* ---------------- EMPTY ---------------- */
+.empty {
+    text-align: center;
+    margin-top: 2rem;
+    color: #777;
+}
+</style>
+{% endblock main %}

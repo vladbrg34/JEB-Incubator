@@ -19,14 +19,19 @@ urlpatterns = [
     path("startups/<int:startups_id>/", views.startup_detail_page, name="startup_detail"),
     path("news/", views.news_page, name="news_list"),
     path("news/<int:news_id>/", views.news_detail_page, name="news_detail"),
+    path("events/", views.events_page, name="events"),
+    path("events/<int:event_id>/", views.events_detail_page, name="events_detail"),
     path("login/", views.login_page, name="login"),
     path("register/", views.register_page, name="register"),
     path("logout/", views.logout_page, name="logout"),
+
     path('dashboard/', views.dashboard, name='dashboard'),
+    path("dashboard/startups", views.dashboard_startups, name="dashboard_startups"),
+    path("dashboard/startups/<int:startup_id>/", views.dashboard_startup_detail, name="dashboard_startup_detail"),
+    
     path("profile/", views.profile_page, name="profile"),
 
     path("api/", include(router.urls)),
 
-    path("events/", views.events_page, name="events"),
-    path("events/<int:event_id>/", views.events_detail_page, name="events_detail"),
+
 ]

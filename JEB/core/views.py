@@ -2,10 +2,11 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, CustomPasswordChangeForm
+from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, CustomPasswordChangeForm, StartupForm, StartupUpdateForm
 from rest_framework import viewsets
 from django.utils.decorators import method_decorator
 from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404
 from .models import Event, Startup, Founder, Investor, Partner, News, User
 from .serializers import (
     EventSerializer, StartupSerializer, FounderSerializer,
@@ -45,43 +46,6 @@ def login_page(request):
 def logout_page(request):
     logout(request)
     return redirect("home")
-
-@login_required(login_url='login')
-def dashboard(request):
-    user = request.user
-
-    if user.role == "admin":
-        return render(request, 'core/dashboard.html', { "is_admin": True, "is_founder": False, "is_investor": False, "is_viewers": False, })
-    if user.role == "founder":
-        return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": True, "is_investor": False, "is_viewers": False, })
-    if user.role == "investor":
-        return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": False, "is_investor": True, "is_viewers": False, })
-    
-    return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": False, "is_investor": False, "is_viewers": True, })
-
-@login_required
-def profile_page(request):
-    user = request.user
-
-    if request.method == "POST":
-        form = ProfileUpdateForm(request.POST, request.FILES, instance=user)
-        password_form = CustomPasswordChangeForm(user, request.POST)
-
-        if "update_profile" in request.POST and form.is_valid():
-            form.save()
-            messages.success(request, "Profil mis à jour avec succès.")
-            return redirect("profile")
-
-        elif "change_password" in request.POST and password_form.is_valid():
-            password_form.save()
-            update_session_auth_hash(request, user)
-            messages.success(request, "Mot de passe mis à jour avec succès.")
-            return redirect("profile")
-    else:
-        form = ProfileUpdateForm(instance=user)
-        password_form = CustomPasswordChangeForm(user)
-
-    return render(request, "core/profile.html", { "form": form, "password_form": password_form, })
 
 # PUBLIC AREA VIEWS
 
@@ -217,3 +181,131 @@ def api_redirect_home(request):
 
 def custom_404_view(request, exception):
     return render(request, 'core/404.html', status=404)
+
+# DASHBOARD / PROFILE VIEWS
+
+@login_required(login_url='login')
+def dashboard(request):
+    user = request.user
+
+    if user.role == "admin":
+        return render(request, 'core/dashboard.html', { "is_admin": True, "is_founder": False, "is_investor": False, "is_viewers": False, })
+    if user.role == "founder":
+        return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": True, "is_investor": False, "is_viewers": False, })
+    if user.role == "investor":
+        return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": False, "is_investor": True, "is_viewers": False, })
+    
+    return render(request, 'core/dashboard.html', { "is_admin": False, "is_founder": False, "is_investor": False, "is_viewers": True, })
+
+@login_required
+def profile_page(request):
+    user = request.user
+
+    if request.method == "POST":
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=user)
+        password_form = CustomPasswordChangeForm(user, request.POST)
+
+        if "update_profile" in request.POST and form.is_valid():
+            form.save()
+            messages.success(request, "Profil mis à jour avec succès.")
+            return redirect("profile")
+
+        elif "change_password" in request.POST and password_form.is_valid():
+            password_form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Mot de passe mis à jour avec succès.")
+            return redirect("profile")
+    else:
+        form = ProfileUpdateForm(instance=user)
+        password_form = CustomPasswordChangeForm(user)
+
+    return render(request, "core/profile.html", { "form": form, "password_form": password_form, })
+
+@login_required
+def dashboard_startups(request):
+    user = request.user
+    startups = []
+
+    if user.role not in ["admin", "founder"]:
+        return HttpResponseForbidden("You do not have permission to access this page.")
+    
+    if user.role == "founder":
+        startups = Startup.objects.filter(founders__user=user).distinct().prefetch_related('founders')
+    else:
+        startups = Startup.objects.all()
+
+    query = request.GET.get("q")
+    sector = request.GET.get("sector")
+    maturity = request.GET.get("maturity")
+    status = request.GET.get("status")
+
+    if query:
+        startups = startups.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(sector__icontains=query) |
+            Q(maturity__icontains=query) |
+            Q(project_status__icontains=query)
+        )
+    if sector and sector != "All sectors":
+        startups = startups.filter(sector=sector)
+    if maturity and maturity != "All maturities":
+        startups = startups.filter(maturity=maturity)
+    if status and status != "All statuses":
+        startups = startups.filter(legal_status=status)
+
+    paginator = Paginator(startups, 10)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    if request.method == "POST":
+        form = StartupForm(request.POST, user=request.user)
+        if form.is_valid():
+            startup = form.save(commit=False)
+            startup.save()
+            if hasattr(request.user, "founder"):
+                startup.founders.add(request.user.founder)
+            else:
+                startup.founders.set(form.cleaned_data.get("founders", []))
+            return redirect("dashboard_startups")
+    else:
+        form = StartupForm(user=request.user)
+
+    context = {
+        "page_obj": page_obj,
+        "sectors": ["All sectors"] + list(Startup.objects.values_list("sector", flat=True).distinct()),
+        "maturities": ["All maturities"] + list(Startup.objects.values_list("maturity", flat=True).distinct()),
+        "statuses": ["All statuses"] + list(Startup.objects.values_list("legal_status", flat=True).distinct()),
+        "form": form,
+    }
+
+    return render(request, "core/dashboard_startups.html", context)
+
+@role_required(roles=["admin", "founder"])
+def dashboard_startup_detail(request, startup_id):
+    startup = get_object_or_404(Startup, pk=startup_id)
+
+    if request.user.role == "founder" and not startup.founders.filter(user=request.user).exists():
+        return HttpResponseForbidden("You do not have permission to edit this startup.")
+
+    if request.method == "POST":
+        if "delete" in request.POST:
+            startup.delete()
+            return redirect("dashboard_startups")
+
+        form = StartupUpdateForm(request.POST, instance=startup)
+        if form.is_valid():
+            form.save()
+            founders_to_add = form.cleaned_data.get("founders_to_add")
+            if founders_to_add:
+                for founder in founders_to_add:
+                    startup.founders.add(founder)
+            return redirect("dashboard_startup_detail", startup_id=startup.pk)
+    else:
+        form = StartupUpdateForm(instance=startup)
+
+    return render(
+        request,
+        "core/dashboard_startup_detail.html",
+        {"startup": startup, "form": form}
+    )
