@@ -57,9 +57,9 @@
             </ul>
             <div class="mobile-actions">
                 {% if user.is_authenticated %}
-                    <p class="user-greeting-mobile">
-                        Hello, {{ request.user.first_name|default:request.user.email }}
-                    </p>
+                    <a href="/dashboard" class="user-greeting-mobile">
+                        Hello, {{ request.user.first_name|default:request.user.role }}
+                    </a>
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button type="submit" class="btn-logout">Logout</button>

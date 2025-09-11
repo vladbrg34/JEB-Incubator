@@ -49,7 +49,7 @@ class EventAdmin(admin.ModelAdmin):
     def get_image(self, obj):
         if obj.image:
             return mark_safe(f'<img src="{obj.image.url}" width="auto" height="60" />')
-        return "Aucune image"
+        return "No image"
     get_image.short_description = 'Image'
 
 @admin.register(News)
@@ -61,7 +61,7 @@ class NewsAdmin(admin.ModelAdmin):
     def get_image(self, obj):
         if obj.image:
             return mark_safe(f'<img src="{obj.image.url}" width="auto" height="60" />')
-        return "Aucune image"
+        return "No image"
     get_image.short_description = 'Image'
 
 @admin.register(Founder)

@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.db.models.signals import post_save, m2m_changed
 from django.dispatch import receiver
+import os
+from django.utils.text import slugify
 
 # Create your models here.
 
@@ -27,6 +29,13 @@ class CustomUserManager(BaseUserManager):
 
         return self.create_user(email, password, **extra_fields)
 
+def user_image_path(instance, filename):
+    ext = filename.split('.')[-1]
+    safe_email = slugify(instance.email)
+    filename = f"image_{safe_email}.{ext}"
+    return os.path.join("profiles", filename)
+
+
 class User(AbstractUser):
     ROLE_CHOICES = (
         ("admin", "Admin"),
@@ -38,7 +47,7 @@ class User(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=30, choices=ROLE_CHOICES, default="viewer")
-    image = models.ImageField(upload_to="image/", null=True, blank=True, verbose_name="Profile Picture")
+    image = models.ImageField(upload_to="profiles/", null=True, blank=True, verbose_name="Profile Picture")
     external_id = models.PositiveIntegerField(unique=True, null=True, blank=True)
 
     USERNAME_FIELD = "email"
@@ -48,6 +57,16 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+    
+    def save(self, *args, **kwargs):
+        try:
+            old = User.objects.get(pk=self.pk)
+            if old.image and old.image != self.image:
+                old.image.delete(save=False)
+        except User.DoesNotExist:
+            pass
+
+        super().save(*args, **kwargs)
 
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
