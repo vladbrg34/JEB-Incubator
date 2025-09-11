@@ -32,13 +32,16 @@
                     {% if inv.address %}
                         <p><strong>Address:</strong> {{ inv.address }}</p>
                     {% endif %}
+                    {% if inv.email %}
+                        <p><strong>Email:</strong> {{ inv.email }}</p>
+                    {% endif %}
                     {% if inv.description %}
                         <p>{{ inv.description|truncatewords:18 }}</p>
                     {% endif %}
                 </div>
 
                 <div class="investor-meta">
-                    <a class="convo-btn" href="{% url 'messages_inbox' %}?to={{ inv.user.id }}">
+                    <a class="convo-btn" href="{% url 'messages_inbox' %}">
                         <span class="arrow">→</span> Start conversation
                     </a>
                 </div>
