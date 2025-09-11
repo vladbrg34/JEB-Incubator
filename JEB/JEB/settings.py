@@ -29,10 +29,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -141,3 +141,40 @@ load_dotenv()
 
 API_BASE_URL = os.getenv("API_BASE_URL")
 API_KEY = os.getenv("API_KEY")
+
+JAZZMIN_SETTINGS = {
+    "site_title": "My Admin Space",
+    "site_header": "Admin",
+    "site_brand": "Admin 🚀",
+    "welcome_sign": "Welcome to the back-office",
+    "site_logo": "core/images/logo.png",
+    "site_icon": "core/images/logo.png",
+    "site_logo_classes": "img-circle img-fluid mw-50",
+    "theme": "cosmo",
+    "show_ui_builder": True,
+
+    "icons": {
+        "core.Startup": "fas fa-rocket",
+        "core.Founder": "fas fa-user-tie",
+        "core.Investor": "fas fa-coins",
+        "core.Partner": "fas fa-handshake",
+        "core.Event": "fas fa-calendar-alt",
+        "core.News": "fas fa-newspaper",
+        "core.User": "fas fa-users",
+        "auth.Group": "fas fa-users",
+    },
+
+    "custom_app_labels": {
+        "Core": "test",
+        "auth": "Users & Permissions",
+    },
+
+    "topmenu_links": [
+        {
+            "name": "Back to site",
+            "url": "/",
+            "new_window": False,
+            "permissions": [],
+        },
+    ],
+}

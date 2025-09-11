@@ -13,10 +13,12 @@ class UserAdmin(BaseUserAdmin):
 
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Informations personnelles', {'fields': ('first_name', 'last_name', 'role', 'image')}),
-        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser')}),
+        ('Personal information', {'fields': ('first_name', 'last_name', 'role', 'image', 'image_preview')}),
+        ('Permission', {'fields': ('is_active', 'is_staff', 'is_superuser')}),
         ('Important dates', {'fields': ('last_login', 'date_joined')}),
     )
+
+    readonly_fields = ('image_preview',)
 
     add_fieldsets = (
         (None, {
@@ -30,6 +32,13 @@ class UserAdmin(BaseUserAdmin):
             return mark_safe(f'<img src="{obj.image.url}" width="auto" height="60" />')
         return "No Image"
     get_image.short_description = 'Image'
+
+    def image_preview(self, obj):
+        if obj.image:
+            return mark_safe(f'<img src="{obj.image.url}" width="150" style="object-fit:cover; border-radius:8px; margin-top:5px;" />')
+        return "No image"
+
+    image_preview.short_description = 'Preview'
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):

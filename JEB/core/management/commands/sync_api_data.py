@@ -136,7 +136,7 @@ class Command(BaseCommand):
                 external_id=item["id"],
                 defaults={
                     "name": item["name"],
-                    "date": parse_date(item.get("date")),
+                    "date": parse_date(item.get("dates")),
                     "location": item.get("location"),
                     "description": item.get("description"),
                     "event_type": item.get("event_type"),
