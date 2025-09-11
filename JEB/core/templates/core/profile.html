@@ -37,7 +37,7 @@
 
             <form method="POST" class="auth-form">
                 {% csrf_token %}
-                <h3>Changer mon mot de passe</h3>
+                <h3>Change password</h3>
                 {% for field in password_form %}
                 <div class="form-group">
                     {{ field.label_tag }}
