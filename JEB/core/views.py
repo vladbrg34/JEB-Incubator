@@ -380,3 +380,45 @@ def start_conversation(request, user_id):
         convo = Conversation.objects.create()
         convo.participants.set([request.user, other])
     return redirect("messages_thread", pk=convo.pk)
+
+# INVESTOR OPPORTUNITIES VIEW
+
+@login_required
+def dashboard_opportunities(request):
+    if not Founder.objects.filter(user=request.user).exists():
+        return render(request, "core/forbidden.html", status=403)
+
+    query = (request.GET.get("q"))
+    location = (request.GET.get("location"))
+    sectors = (request.GET.get("sectors"))
+    page = int(request.GET.get("page", 1))
+    per_page = 12
+
+    investors = Investor.objects.select_related("user").all()
+    investors = investors.exclude(Q(investor_type__isnull=True))
+
+    if query:
+        investors = investors.filter(
+            Q(name__icontains=query) |
+            Q(email__icontains=query) |
+            Q(description__icontains=query) |
+            Q(user__first_name__icontains=query) |
+            Q(user__last_name__icontains=query)
+        )
+
+    if location:
+        investors = investors.filter(Q(location__icontains=location) | Q(country__icontains=location))
+    if sectors:
+        investors = investors.filter(sectors__icontains=sectors)
+
+    investors = investors.order_by("name", "user__email")
+
+    paginator = Paginator(investors, per_page)
+    page_obj = paginator.get_page(page)
+
+    return render(request, "core/dashboard_opportunities.html", {
+        "page_obj": page_obj,
+        "query": query,
+        "location": location,
+        "sectors": sectors,
+    })
