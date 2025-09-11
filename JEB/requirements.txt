@@ -9,3 +9,4 @@ dotenv==0.9.9
 djangorestframework==3.16.1
 pillow==11.3.0
 requests==2.32.5
+django-markdownify==0.9.5
