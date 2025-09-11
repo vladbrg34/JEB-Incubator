@@ -1,0 +1,322 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="dashboard-page">
+    <div class="dashboard-card">
+        <h2>📬 Messages</h2>
+        <div class="button-container">
+            <button id="newConversationBtn" class="dashboard-btn primary">➕ New Conversation</button>
+        </div>
+        <hr class="divider">
+        <div id="conversation-container">
+            {% if conversations %}
+                <ul class="list" id="conversation-list">
+                    {% for c in conversations %}
+                        <li class="list-item {% if c.is_unread %}unread{% endif %}">
+                            <a href="{% url 'messages_thread' c.id %}" class="conversation-link">
+                                <div class="conversation-left">
+                                    {% for p in c.participants.all %}
+                                        {% if p.id != request.user.id %}
+                                            <img class="avatar" src="{% if p.image %}{{ p.image.url }}{% else %}/static/core/images/default-avatar.png{% endif %}" alt="Profile picture">
+                                            <span class="conversation-name">{{ p.first_name|default:p.email }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% if c.last_message %}
+                                    <small class="muted"> – {{ c.last_message.body|truncatechars:40 }}</small>
+                                {% endif %}
+                            </a>
+                            <div class="conversation-meta">
+                                {% if c.is_unread %}
+                                    <span class="badge">New</span>
+                                {% endif %}
+                                <small class="muted">Updated {{ c.updated_at|date:"Y-m-d H:i" }}</small>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No conversations yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <h3>Select a User</h3>
+        <input type="text" id="userSearch" placeholder="Search..." class="dashboard-input">
+        <ul id="user-list-popup" class="user-list">
+            {% for u in users %}
+                <li>
+                    <a href="/dashboard/messages/new/{{ u.id }}/" class="dashboard-btn small">
+                        {{ u.first_name|default:u.email }} ({{ u.email }})
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="modal-footer">
+            <button id="closeModal" class="dashboard-btn ghost">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+const modal = document.getElementById("userModal");
+const openBtn = document.getElementById("newConversationBtn");
+const closeBtn = document.getElementById("closeModal");
+const searchInput = document.getElementById("userSearch");
+const userListPopup = document.getElementById("user-list-popup");
+
+function refreshConversations() {
+    $.ajax({
+        url: window.location.href,
+        method: "GET",
+        dataType: "html",
+        success: function(data) {
+            const newDoc = new DOMParser().parseFromString(data, "text/html");
+            const newContainer = newDoc.querySelector("#conversation-container");
+            const currentContainer = document.querySelector("#conversation-container");
+            if (newContainer && currentContainer) {
+                currentContainer.innerHTML = newContainer.innerHTML;
+            }
+        }
+    });
+}
+setInterval(refreshConversations, 2000);
+
+openBtn.onclick = () => modal.style.display = "flex";
+closeBtn.onclick = () => modal.style.display = "none";
+window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+
+searchInput.addEventListener("input", () => {
+    const filter = searchInput.value.toLowerCase();
+    userListPopup.querySelectorAll("li").forEach(li => {
+        li.style.display = li.textContent.toLowerCase().includes(filter) ? "" : "none";
+    });
+});
+</script>
+
+<style>
+.dashboard-page {
+    background: #f7f6fb;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    font-family: "Inter", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+}
+
+.dashboard-card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    max-width: 800px;
+    width: 100%;
+}
+
+h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #4a256d;
+}
+
+.button-container {
+    margin: 1.5rem 0;
+    text-align: right;
+}
+
+.dashboard-btn {
+    padding: 0.55rem 1.2rem;
+    border-radius: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    text-decoration: none;
+}
+
+.dashboard-btn.primary {
+    background: #a258e6;
+    color: #fff;
+}
+.dashboard-btn.primary:hover {
+    background: #8a45cc;
+}
+
+.dashboard-btn.ghost {
+    background: #fff;
+    color: #333;
+    border: 1px solid #ddd;
+}
+.dashboard-btn.ghost:hover {
+    background: #f7f7f7;
+}
+
+.dashboard-btn.small {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 1.5rem 0;
+}
+
+.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.list-item {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #faf9fc;
+    transition: all 0.2s;
+}
+.list-item:hover {
+    background:#f0e6fc;
+}
+
+.list-item.unread {
+    background: #f2e6ff;
+    font-weight: 600;
+}
+
+.conversation-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    text-decoration: none;
+    color: #4a256d;
+}
+
+.conversation-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.conversation-name {
+    font-weight: 500;
+}
+
+.conversation-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.badge {
+    background: #a258e6;
+    color: white;
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+}
+
+small.muted {
+    color: #777;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(-20px);} to { opacity:1; transform:translateY(0);} }
+
+.modal-footer {
+    margin-top: 1.5rem;
+    text-align: right;
+}
+
+.dashboard-input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-input:focus {
+    border-color: #a258e6;
+    box-shadow: 0 0 0 3px rgba(162,88,230,0.15);
+}
+
+.user-list {
+    list-style:none;
+    padding:0;
+    margin:0;
+    max-height:300px;
+    overflow-y:auto;
+}
+
+.user-list li { margin-bottom:0.75rem; }
+
+.user-list li a {
+    display:block; width:100%; text-align:left;
+    padding:0.5rem 0.75rem;
+    background:#f4f2f8;
+    border-radius:12px;
+    color:#4a256d;
+    font-weight:500;
+    text-decoration:none;
+    transition: background 0.2s;
+}
+
+.user-list li a:hover {
+    background:#e9d6f8;
+}
+
+.user-list::-webkit-scrollbar {
+    width:6px;
+}
+.user-list::-webkit-scrollbar-thumb {
+    background:#c174f2;
+    border-radius:3px;
+}
+.user-list::-webkit-scrollbar-track {
+    background:#f0eff5;
+}
+</style>
+{% endblock %}

@@ -5,9 +5,9 @@ from django.contrib import messages
 from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, CustomPasswordChangeForm, StartupForm, StartupUpdateForm
 from rest_framework import viewsets
 from django.utils.decorators import method_decorator
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404
-from .models import Event, Startup, Founder, Investor, Partner, News, User
+from .models import Event, Startup, Founder, Investor, Partner, News, User, Conversation, Message
 from .serializers import (
     EventSerializer, StartupSerializer, FounderSerializer,
     InvestorSerializer, PartnerSerializer, NewsSerializer, UserSerializer
@@ -15,6 +15,7 @@ from .serializers import (
 from django.core.paginator import Paginator
 from django.db.models import Q
 from .decorators import role_required
+from django.utils import timezone
 import requests
 
 # AUTHENTICATION VIEWS
@@ -78,7 +79,9 @@ def startup_page(request):
             Q(description__icontains=query) |
             Q(sector__icontains=query) |
             Q(maturity__icontains=query) |
-            Q(project_status__icontains=query)
+            Q(project_status__icontains=query) |
+            Q(legal_status__icontains=query) |
+            Q(address__icontains=query)
         )
     if sector and sector != "All sectors":
         startups = startups.filter(sector=sector)
@@ -108,6 +111,8 @@ def startup_detail_page(request, startups_id):
 
 def news_page(request):
     news = News.objects.all()
+    news = news.order_by('-news_date')
+
     return render(request, "core/news.html", {"news": news})
 
 def news_detail_page(request, news_id):
@@ -119,7 +124,9 @@ def news_detail_page(request, news_id):
 
 def events_page(request):
     events = Event.objects.all()
-    return render(request, "core/event.html", {"event" : events})
+    events = events.order_by('date')
+    
+    return render(request, "core/event.html", {"events" : events})
 
 def events_detail_page(request, event_id):
     try:
@@ -127,7 +134,6 @@ def events_detail_page(request, event_id):
     except Event.DoesNotExist:
         events_item = None
     return render(request, "core/event_detail.html", {"event": events_item})
-
 
 # ADMIN / STARTUP AREA: API ViewSets
 
@@ -309,3 +315,68 @@ def dashboard_startup_detail(request, startup_id):
         "core/dashboard_startup_detail.html",
         {"startup": startup, "form": form}
     )
+
+
+# MESSAGING SYSTEM
+
+@role_required(roles=["founder", "investor"])
+def messages_inbox(request):
+    conversations = (
+        request.user.conversations
+        .prefetch_related("participants", "messages")
+        .order_by("-updated_at")
+    )
+    for c in conversations:
+        last = c.messages.order_by("-created_at").first()
+        c.last_message = last
+        c.is_unread = last and request.user not in last.read_by.all() if last else False
+    existing_ids = conversations.values_list("participants__id", flat=True).distinct()
+    users = User.objects.exclude(id=request.user.id).exclude(id__in=existing_ids)
+    if request.user.role == "founder":
+        users = users.filter(role="investor")
+    elif request.user.role == "investor":
+        users = users.filter(role="founder")
+    users = users.values("id", "first_name", "email", "image").order_by("first_name", "email")
+    return render(request, "core/messages_inbox.html", {
+        "conversations": conversations,
+        "users": list(users),
+        "image": request.user.image,
+    })
+
+
+@role_required(roles=["founder", "investor"])
+def messages_thread(request, pk):
+    convo = get_object_or_404(Conversation, pk=pk, participants=request.user)
+
+    unread_messages = convo.messages.exclude(read_by=request.user)
+    for msg in unread_messages:
+        msg.read_by.add(request.user)
+    if request.method == "POST":
+        if "delete_conversation" in request.POST:
+            convo.delete()
+            return redirect("messages_inbox")
+        body = request.POST.get("body", "").strip()
+        if body:
+            Message.objects.create(conversation=convo, sender=request.user, body=body)
+            convo.updated_at = timezone.now()
+            convo.save(update_fields=["updated_at"])
+        return redirect("messages_thread", pk=convo.pk)
+    return render(request, "core/messages_thread.html", {
+        "conversation": convo,
+        "messages": convo.messages.select_related("sender"),
+        "others": convo.participants.exclude(id=request.user.id),
+    })
+
+@login_required
+def start_conversation(request, user_id):
+    other = get_object_or_404(User, pk=user_id)
+    if other == request.user:
+        return redirect("messages_inbox")
+    convo = (Conversation.objects
+             .filter(participants=request.user)
+             .filter(participants=other)
+             .first())
+    if not convo:
+        convo = Conversation.objects.create()
+        convo.participants.set([request.user, other])
+    return redirect("messages_thread", pk=convo.pk)

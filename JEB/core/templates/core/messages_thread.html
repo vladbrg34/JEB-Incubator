@@ -1,0 +1,298 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block main %}
+<section class="dashboard-page">
+  <div class="dashboard-card">
+    <h2 class="chat-header">
+      <div class="avatar-stack">
+        {% for u in others %}
+          <img class="avatar"
+            src="{% if u.image %}{{ u.image.url }}{% else %}/static/core/images/default-avatar.png{% endif %}"
+            alt="{{ u.first_name|default:u.email }}">
+        {% endfor %}
+      </div>
+      <span class="chat-title">
+        {% for u in others %}
+          {{ u.first_name|default:u.email }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+      </span>
+    </h2>
+    <p class="muted small">
+      {% for u in others %}{{ u.email }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+
+    <hr class="divider">
+
+    <div class="msg-list" id="messages-list">
+      {% for m in messages %}
+        <div class="msg {% if m.sender_id == request.user.id %}me{% else %}them{% endif %}">
+          <div class="meta">
+            <strong>{% if m.sender_id == request.user.id %}You{% else %}{{ m.sender.first_name|default:m.sender.email }}{% endif %}</strong>
+            <span class="time">{{ m.created_at|date:"Y-m-d H:i" }}</span>
+          </div>
+          <div class="body">{{ m.body|linebreaksbr }}</div>
+        </div>
+      {% empty %}
+        <p class="muted empty">No messages yet. Say hello 👋</p>
+      {% endfor %}
+    </div>
+
+    <form method="post" class="composer">
+      {% csrf_token %}
+      <div class="message-box">
+        <textarea name="body" rows="1" placeholder="Write a message…" required></textarea>
+      </div>
+      <div class="actions">
+        <a class="dashboard-btn ghost" href="{% url 'messages_inbox' %}">Back to inbox</a>
+        <button class="dashboard-btn primary" type="submit">Send</button>
+        <button type="submit" name="delete_conversation" class="dashboard-btn danger small"
+                onclick="return confirm('Delete this conversation ?');"
+                formnovalidate>🗑️ Delete conversation</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+.dashboard-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+}
+.chat-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #4a256d;
+}
+.muted {
+  color: #777;
+  margin-top: .25rem;
+}
+.muted.small {
+  font-size: .85rem;
+}
+.divider {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 1rem 0;
+}
+.msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  height: 55vh;
+  min-height: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 1rem;
+  background: #faf9fc;
+  border: 1px solid #e8d9f5;
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+.msg {
+  padding: .7rem 1rem;
+  border-radius: 14px;
+  max-width: 75%;
+  font-size: .95rem;
+  line-height: 1.4;
+  word-wrap: break-word;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
+}
+.msg.me {
+  align-self: flex-end;
+  background: #e9d6f8;
+  color: #2d0d47;
+}
+.msg.them {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid #eee;
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+  color: #666;
+  margin-bottom: .3rem;
+}
+.empty {
+  text-align: center;
+  font-style: italic;
+  color: #aaa;
+}
+.composer textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d7c1ef;
+  border-radius: 10px;
+  font-size: .95rem;
+  resize: none;
+  transition: border .2s, box-shadow .2s;
+}
+.composer textarea:focus {
+  outline: none;
+  border-color: #a258e6;
+  box-shadow: 0 0 0 3px rgba(162, 88, 230, 0.2);
+}
+.actions {
+  margin-top: .75rem;
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.dashboard-btn {
+  padding: .5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .2s, border .2s;
+}
+.dashboard-btn.primary {
+  background: #a258e6;
+  border-color: #a258e6;
+  color: #fff;
+}
+.dashboard-btn.primary:hover {
+  background: #8a45cc;
+}
+.dashboard-btn.ghost {
+  background: #fff;
+  color: #444;
+  border-color: #ddd;
+}
+.dashboard-btn.ghost:hover {
+  background: #f7f7f7;
+}
+.dashboard-btn.danger {
+  background: #e54d4d;
+  border-color: #e54d4d;
+  color: #fff;
+}
+.dashboard-btn.danger:hover {
+  background: #c53b3b;
+}
+.dashboard-btn.small {
+  font-size: .8rem;
+  padding: .35rem .75rem;
+}
+.avatar-stack {
+  display: flex;
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  margin-left: -10px;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(0,0,0,.1);
+}
+.avatar:first-child {
+  margin-left: 0;
+}
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(function() {
+    let $list = $("#messages-list");
+    let $form = $(".composer");
+    let $textarea = $form.find("textarea[name=body]");
+    let $newMsgPopup = $("<div id='new-msg-popup'>Nouveau message ▼</div>").hide().appendTo("body");
+
+    $newMsgPopup.css({
+        position: "fixed",
+        top: "50%",
+        right: "0",
+        transform: "translateY(-50%)",
+        background: "#a258e6",
+        color: "#fff",
+        padding: "12px 8px",
+        borderTopLeftRadius: "8px",
+        borderBottomLeftRadius: "8px",
+        cursor: "pointer",
+        boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+        zIndex: 9999,
+        fontWeight: "500",
+        writingMode: "vertical-rl",
+        textOrientation: "mixed",
+        fontSize: "14px",
+        letterSpacing: "1px",
+        textAlign: "center"
+    });
+
+    function isAtBottom() {
+        return $list[0].scrollHeight - $list.scrollTop() <= $list.outerHeight() + 10;
+    }
+
+    function scrollToBottom() {
+        $list.scrollTop($list[0].scrollHeight);
+    }
+
+    function refreshMessages() {
+        let wasAtBottom = isAtBottom();
+        let oldHeight = $list[0].scrollHeight;
+
+        $("#messages-list").load(window.location.href + " #messages-list > *", function() {
+            let newHeight = $list[0].scrollHeight;
+            if (wasAtBottom) {
+                scrollToBottom();
+            }
+            else if (newHeight > oldHeight) {
+                $newMsgPopup.fadeIn();
+            }
+        });
+    }
+
+    setInterval(refreshMessages, 2000);
+
+    scrollToBottom();
+
+    $newMsgPopup.on("click", function() {
+        scrollToBottom();
+        $newMsgPopup.fadeOut();
+    });
+
+    $textarea.on("keydown", function(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            $form.submit();
+        }
+    });
+
+    $form.on("submit", function(e) {
+        let $btn = $(document.activeElement);
+        if ($btn.attr("name") === "delete_conversation") {
+            return true;
+        }
+        e.preventDefault();
+        $.ajax({
+            url: $form.attr("action"),
+            method: "POST",
+            data: $form.serialize(),
+            success: function() {
+                $textarea.val("");
+                refreshMessages();
+                scrollToBottom();
+            },
+            error: function() {
+                alert("Erreur lors de l'envoi du message");
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

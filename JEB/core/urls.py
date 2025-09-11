@@ -28,10 +28,11 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path("dashboard/startups", views.dashboard_startups, name="dashboard_startups"),
     path("dashboard/startups/<int:startup_id>/", views.dashboard_startup_detail, name="dashboard_startup_detail"),
-    
+    path("dashboard/messages/", views.messages_inbox, name="messages_inbox"),
+    path("dashboard/messages/<int:pk>/", views.messages_thread, name="messages_thread"),
+    path("dashboard/messages/new/<int:user_id>/", views.start_conversation, name="messages_new"),
     path("profile/", views.profile_page, name="profile"),
 
     path("api/", include(router.urls)),
-
 
 ]
