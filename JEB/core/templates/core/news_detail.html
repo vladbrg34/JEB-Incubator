@@ -1,71 +1,136 @@
 {% extends "core/base.html" %}
 {% load static %}
+{% load markdownify %}
 
 {% block main %}
 <section class="news-detail">
     {% if news %}
-        <div class="card">
-            <h2>{{ news.title }}</h2>
-            <p><strong>Date :</strong> {{ news.news_date|default:"-" }}</p>
-            <p><strong>Category :</strong> {{ news.category|default:"-" }}</p>
-            <p><strong>Loc :</strong> {{ news.location|default:"-" }}</p>
-            <p>{{ news.description|default:"No description yet." }}</p>
-
-            {% if news.image %}
-                <img src="{{ news.image.url }}" alt="News Image" style="max-width:100%; height:auto; border-radius:8px; margin-top:15px;">
-            {% endif %}
-
+    <div class="card">
+        {% if news.image %}
+        <div class="image-container">
+            <img src="{{ news.image.url }}" alt="{{ news.title }}">
+        </div>
+        {% endif %}
+        <div class="content">
+            <h1>{{ news.title }}</h1>
+            <div class="meta">
+                <span><strong>Date:</strong> {{ news.news_date|date:"D, M d, Y" }}</span>
+                <span><strong>Category:</strong> {{ news.category|default:"-" }}</span>
+                <span><strong>Location:</strong> {{ news.location|default:"-" }}</span>
+            </div>
+            <div class="description">
+                {{ news.description|default:"No description yet."|markdownify }}
+            </div>
             <div class="back">
                 <a href="{% url 'news_list' %}">&larr; Back to news</a>
             </div>
         </div>
+    </div>
     {% else %}
-        <p>News lost</p>
-        <div class="back">
-            <a href="{% url 'news_list' %}">&larr; Back to news</a>
-        </div>
+    <p>News lost</p>
+    <div class="back">
+        <a href="{% url 'news_list' %}">&larr; Back to news</a>
+    </div>
     {% endif %}
 </section>
 
 <style>
 body {
-    background-color: #ffffff;
-    font-family: Arial, sans-serif;
+    background: #f4f4f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
 }
 
 .news-detail {
-    max-width: 800px;
-    margin: 40px auto;
+    max-width: 900px;
+    margin: 50px auto;
     padding: 20px;
 }
 
 .news-detail .card {
-    background-color: #f6f6f6;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    padding: 30px;
+    background: linear-gradient(145deg, #ffffff, #fdf6f6);
+    border-radius: 20px;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
 }
 
-.news-detail h2 {
-    font-size: 2rem;
+.news-detail .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 35px rgba(0,0,0,0.15);
+}
+
+.image-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+.content {
+    padding: 25px 30px;
+}
+
+.content h1 {
+    font-size: 2.2rem;
     margin-bottom: 20px;
     color: #333;
+    line-height: 1.3;
 }
 
-.news-detail p {
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    color: #777;
+}
+
+.meta span {
+    background: #f6e5f5;
+    padding: 5px 10px;
+    border-radius: 12px;
+}
+
+/* Description */
+.description {
     font-size: 1rem;
-    margin-bottom: 10px;
+    line-height: 1.7;
     color: #555;
 }
 
-.news-detail .back {
-    margin-top: 20px;
+.back {
+    margin-top: 25px;
 }
 
-.news-detail .back a {
+.back a {
     text-decoration: none;
-    color: #f06a6a;
-    font-weight: bold;
+    background: #C174F2;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.back a:hover {
+    background: #f06a6a;
+}
+
+@media (max-width: 768px) {
+    .content {
+        padding: 20px;
+    }
+
+    .content h1 {
+        font-size: 1.8rem;
+    }
+
+    .meta {
+        flex-direction: column;
+    }
 }
 </style>
-{% endblock %}
+{% endblock main %}
