@@ -15,7 +15,7 @@
             <div class="dashboard-info">
                 <h2>Hello, {{ request.user.first_name|default:request.user.email }} 👋</h2>
                 <p>Nice to see you back on your space.</p>
-                <a href="{% url 'profile' %}" class="profile-link">Update my profil</a>
+                <a href="{% url 'profile' %}" class="profile-link">Update my profile</a>
             </div>
         </div>
 
@@ -33,7 +33,7 @@
         {% elif is_investor %}
             <h3 class="section-title">Investor tools</h3>
             <div class="dashboard-links">
-                <a href="/startups" class="dashboard-link">🚀 Startups project</a>
+                <a href="/startups" class="dashboard-link">🚀 Funding Opportunities</a>
                 <a href="/dashboard/messages" class="dashboard-link">💬 Internal Messaging</a>
             </div>
         {% elif is_admin %}
